@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christian Lopez Paz | Practicante de Ciberseguridad</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        bgMain: '#FAFAFA',
+                        surface: '#FFFFFF',
+                        borderSubtle: '#EAEAEA',
+                        inkPrimary: '#111827',
+                        inkSecondary: '#4B5563',
+                        cyberAccent: '#2563EB',
+                        cyberDark: '#0F172A',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados para el carrusel infinito y el difuminado de bordes */
+        @keyframes marquee-scroll {
+            0% {
+                transform: translateX(0%);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .marquee-wrapper {
+            display: flex;
+            width: max-content;
+            animation: marquee-scroll 32s linear infinite;
+        }
+
+        .marquee-container:hover .marquee-wrapper {
+            animation-play-state: paused;
+        }
+
+        /* Máscara de difuminado suave en los extremos izquierdo y derecho */
+        .fade-edges {
+            -webkit-mask-image: linear-gradient(
+                to right,
+                transparent 0%,
+                black 12%,
+                black 88%,
+                transparent 100%
+            );
+            mask-image: linear-gradient(
+                to right,
+                transparent 0%,
+                black 12%,
+                black 88%,
+                transparent 100%
+            );
+        }
+
+        @media (max-width: 640px) {
+            .fade-edges {
+                -webkit-mask-image: linear-gradient(
+                    to right,
+                    transparent 0%,
+                    black 6%,
+                    black 94%,
+                    transparent 100%
+                );
+                mask-image: linear-gradient(
+                    to right,
+                    transparent 0%,
+                    black 6%,
+                    black 94%,
+                    transparent 100%
+                );
+            }
+            .marquee-wrapper {
+                animation-duration: 24s;
+            }
+        }
+
+        /* Animación de notificación toast al copiar */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .toast-enter {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+
+        /* Ajustes para impresión / guardar CV como PDF */
+        @media print {
+            header, #mobile-menu, #toast, .no-print {
+                display: none !important;
+            }
+            main {
+                padding-top: 0 !important;
+                padding-bottom: 0 !important;
+            }
+            .fade-edges {
+                -webkit-mask-image: none !important;
+                mask-image: none !important;
+                overflow: visible !important;
+            }
+            .marquee-wrapper {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 1rem !important;
+                width: 100% !important;
+                animation: none !important;
+            }
+            .marquee-duplicate {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-bgMain text-inkPrimary antialiased selection:bg-cyberAccent selection:text-white">
+
+    <!-- Barra de Navegación Discreta con el Orden Exacto del Flujo -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-bgMain/85 backdrop-blur-md border-b border-borderSubtle">
+        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+            <a href="#portada" class="font-display font-bold text-lg tracking-tight text-inkPrimary flex items-center gap-2 shrink-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyberAccent inline-block"></span>
+                <span>CLP<span class="text-cyberAccent">.</span></span>
+            </a>
+
+            <!-- Navegación Desktop (Orden exacto: Portada → Presentación → CV → Proyectos → Certificaciones → Referencias → Contactos) -->
+            <nav aria-label="Flujo de secciones" class="hidden lg:flex items-center gap-5 xl:gap-6 text-xs xl:text-sm font-medium text-inkSecondary">
+                <a href="#portada" class="hover:text-inkPrimary transition-colors">Portada</a>
+                <a href="#presentacion" class="hover:text-inkPrimary transition-colors">Presentación</a>
+                <a href="#cv" class="hover:text-inkPrimary transition-colors">CV</a>
+                <a href="#proyectos" class="hover:text-inkPrimary transition-colors">Proyectos</a>
+                <a href="#certificaciones" class="hover:text-inkPrimary transition-colors">Certificaciones</a>
+                <a href="#referencias" class="hover:text-inkPrimary transition-colors">Referencias</a>
+                <a href="#contactos" class="px-3.5 py-1.5 rounded-full bg-cyberDark text-white hover:bg-cyberAccent transition-colors">
+                    Contactos
+                </a>
+            </nav>
+
+            <!-- Botón Menú Móvil / Tablet -->
+            <button id="mobile-menu-btn" aria-label="Abrir menú" class="lg:hidden p-2 rounded-lg text-inkPrimary hover:bg-gray-100 transition-colors">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Menú Desplegable Móvil -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-surface border-b border-borderSubtle px-6 py-4 space-y-2.5">
+            <a href="#portada" class="block py-1.5 text-sm font-medium text-inkSecondary hover:text-inkPrimary">1. Portada</a>
+            <a href="#presentacion" class="block py-1.5 text-sm font-medium text-inkSecondary hover:text-inkPrimary">2. Presentación</a>
+            <a href="#cv" class="block py-1.5 text-sm font-medium text-inkSecondary hover:text-inkPrimary">3. CV</a>
+            <a href="#proyectos" class="block py-1.5 text-sm font-medium text-inkSecondary hover:text-inkPrimary">4. Proyectos</a>
+            <a href="#certificaciones" class="block py-1.5 text-sm font-medium text-inkSecondary hover:text-inkPrimary">5. Certificaciones</a>
+            <a href="#referencias" class="block py-1.5 text-sm font-medium text-inkSecondary hover:text-inkPrimary">6. Referencias</a>
+            <a href="#contactos" class="block py-1.5 text-sm font-semibold text-cyberAccent">7. Contactos</a>
+        </div>
+    </header>
+
+    <main class="pt-24 pb-20">
+        
+        <!-- 1. PORTADA -->
+        <section id="portada" class="max-w-5xl mx-auto px-6 pt-8 pb-16 md:pt-14 md:pb-24">
+            <div class="max-w-3xl">
+                <!-- Etiqueta SENATI y Rol -->
+                <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-borderSubtle shadow-2xs mb-6">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span class="text-xs font-medium text-inkSecondary tracking-wide uppercase">
+                        SENATI &bull; Ingeniería de Ciberseguridad
+                    </span>
+                </div>
+
+                <!-- Nombre Principal -->
+                <h1 class="font-display font-extrabold text-4xl sm:text-5xl md:text-6xl tracking-tight text-inkPrimary leading-[1.08] mb-4">
+                    CHRISTIAN LOPEZ PAZ
+                </h1>
+
+                <!-- Rol Principal -->
+                <p class="font-display font-semibold text-xl sm:text-2xl text-cyberAccent mb-6">
+                    Practicante de Ciberseguridad
+                </p>
+
+                <!-- Descripción breve de portada -->
+                <p class="text-base sm:text-lg text-inkSecondary leading-relaxed mb-8">
+                    Soporte técnico, mantenimiento de equipos, conectividad de red y atención a usuarios en entornos empresariales y educativos, orientado a la eficiencia y continuidad operativa.
+                </p>
+
+                <!-- Botones para explorar o contactar -->
+                <div class="no-print flex flex-wrap items-center gap-3 mb-8">
+                    <a href="#presentacion" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-cyberDark text-white text-sm font-medium hover:bg-cyberAccent transition-all shadow-xs">
+                        <span>Explorar portafolio</span>
+                        <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                    </a>
+                    <a href="#contactos" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-surface border border-borderSubtle text-inkPrimary text-sm font-medium hover:border-gray-300 hover:bg-gray-50 transition-all">
+                        <i data-lucide="mail" class="w-4 h-4 text-cyberAccent"></i>
+                        <span>Contactar</span>
+                    </a>
+                </div>
+
+                <!-- Ruta rápida del flujo -->
+                <div class="no-print pt-5 border-t border-borderSubtle/80 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-inkSecondary">
+                    <span class="font-semibold text-inkPrimary">Flujo:</span>
+                    <a href="#portada" class="text-cyberAccent font-medium">Portada</a>
+                    <span>→</span>
+                    <a href="#presentacion" class="hover:text-inkPrimary">Presentación</a>
+                    <span>→</span>
+                    <a href="#cv" class="hover:text-inkPrimary">CV</a>
+                    <span>→</span>
+                    <a href="#proyectos" class="hover:text-inkPrimary">Proyectos</a>
+                    <span>→</span>
+                    <a href="#certificaciones" class="hover:text-inkPrimary">Certificaciones</a>
+                    <span>→</span>
+                    <a href="#referencias" class="hover:text-inkPrimary">Referencias</a>
+                    <span>→</span>
+                    <a href="#contactos" class="hover:text-inkPrimary">Contactos</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. PRESENTACIÓN -->
+        <section id="presentacion" class="max-w-5xl mx-auto px-6 py-16 border-t border-borderSubtle">
+            <div class="mb-8">
+                <span class="text-xs font-semibold uppercase tracking-widest text-cyberAccent">02 &bull; Presentación</span>
+                <h2 class="font-display font-bold text-2xl sm:text-3xl text-inkPrimary mt-1">
+                    Resumen Profesional y Pilares
+                </h2>
+            </div>
+
+            <div class="bg-surface border border-borderSubtle rounded-3xl p-7 sm:p-10 mb-8">
+                <p class="text-base sm:text-lg text-inkPrimary leading-relaxed">
+                    Estudiante de Ingeniería de Ciberseguridad en SENATI con experiencia en soporte técnico, mantenimiento de equipos y atención a usuarios en entornos empresariales y educativos. Especializado en resolución de incidencias de hardware, software y conectividad, con enfoque en eficiencia y continuidad operativa.
+                </p>
+            </div>
+
+            <!-- 4 Pilares Clave -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="bg-surface border border-borderSubtle rounded-2xl p-6">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-cyberAccent flex items-center justify-center mb-4">
+                        <i data-lucide="wrench" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-inkPrimary mb-1.5">Soporte Técnico</h3>
+                    <p class="text-sm text-inkSecondary leading-relaxed">
+                        Atención presencial y remota, alistamiento, formateo y mantenimiento preventivo o correctivo.
+                    </p>
+                </div>
+
+                <div class="bg-surface border border-borderSubtle rounded-2xl p-6">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-cyberAccent flex items-center justify-center mb-4">
+                        <i data-lucide="network" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-inkPrimary mb-1.5">Redes y Conectividad</h3>
+                    <p class="text-sm text-inkSecondary leading-relaxed">
+                        Revisión de red local, impresoras compartidas, resolución de incidencias básicas y bases de redes.
+                    </p>
+                </div>
+
+                <div class="bg-surface border border-borderSubtle rounded-2xl p-6">
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-cyberDark flex items-center justify-center mb-4">
+                        <i data-lucide="monitor-cog" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-inkPrimary mb-1.5">Sistemas Operativos</h3>
+                    <p class="text-sm text-inkSecondary leading-relaxed">
+                        Formación práctica en administración de Windows y Linux, instalación de software y virtualización.
+                    </p>
+                </div>
+
+                <div class="bg-surface border border-borderSubtle rounded-2xl p-6">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-inkPrimary mb-1.5">Continuidad Operativa</h3>
+                    <p class="text-sm text-inkSecondary leading-relaxed">
+                        Disponibilidad diaria de equipos, respaldo básico de información y enfoque en seguridad informática.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. CV (Experiencia Laboral + Historial Académico + Imprimir/Guardar) -->
+        <section id="cv" class="max-w-5xl mx-auto px-6 py-16 border-t border-borderSubtle">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-widest text-cyberAccent">03 &bull; Currículum Vitae</span>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-inkPrimary mt-1">
+                        Experiencia Laboral y Formación Académica
+                    </h2>
+                </div>
+                <button onclick="window.print()" class="no-print inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-borderSubtle text-inkPrimary text-xs sm:text-sm font-medium hover:border-gray-300 hover:bg-gray-50 transition-all self-start sm:self-auto">
+                    <i data-lucide="printer" class="w-4 h-4 text-cyberAccent"></i>
+                    <span>Imprimir / Guardar CV</span>
+                </button>
+            </div>
+
+            <!-- Sub-bloque: Experiencia Laboral -->
+            <div class="mb-12">
+    <h3 class="font-display font-bold text-lg text-inkPrimary mb-5 flex items-center gap-2">
+        <i data-lucide="briefcase" class="w-5 h-5 text-cyberAccent"></i>
+        <span>Experiencia Laboral</span>
+    </h3>
+
+    <div class="space-y-6">
+        <!-- Experiencia 1: Pienza Mass group (AHORA PRIMERO) -->
+        <div class="bg-surface border border-borderSubtle rounded-3xl p-7 sm:p-8 transition-all hover:border-gray-300">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-5 mb-5 border-b border-borderSubtle">
+                <div>
+                    <h4 class="font-display font-bold text-xl text-inkPrimary mb-1">
+                        Soporte Técnico (Practicante)
+                    </h4>
+                    <p class="text-sm sm:text-base font-medium text-inkSecondary">
+                        Pienza Mass group
+                    </p>
+                </div>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-bgMain border border-borderSubtle text-xs font-semibold text-inkSecondary self-start md:self-auto">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                    <span>Mediados de 2025</span>
+                </div>
+            </div>
+
+            <ul class="space-y-3 text-inkSecondary text-sm sm:text-base leading-relaxed">
+                <li class="flex items-start gap-3">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-cyberAccent shrink-0 mt-0.5"></i>
+                    <span>Atendí y resolví incidencias técnicas de usuarios (hardware, sistemas operativos y aplicaciones de oficina) de forma presencial y remota.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-cyberAccent shrink-0 mt-0.5"></i>
+                    <span>Realicé el alistamiento, formateo, instalación de software y configuración inicial de equipos de trabajo.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-cyberAccent shrink-0 mt-0.5"></i>
+                    <span>Apoyé en la revisión de conectividad de red local, impresoras compartidas y respaldo básico de información.</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Experiencia 2: I.E Divina Misericordia (AHORA SEGUNDO) -->
+        <div class="bg-surface border border-borderSubtle rounded-3xl p-7 sm:p-8 transition-all hover:border-gray-300">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-5 mb-5 border-b border-borderSubtle">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5 mb-1">
+                        <h4 class="font-display font-bold text-xl text-inkPrimary">
+                            Soporte Técnico (Practicante)
+                        </h4>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Actualidad
+                        </span>
+                    </div>
+                    <p class="text-sm sm:text-base font-medium text-inkSecondary">
+                        I.E Divina Misericordia
+                    </p>
+                </div>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-bgMain border border-borderSubtle text-xs font-semibold text-inkSecondary self-start md:self-auto">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                    <span>2026 - actualidad</span>
+                </div>
+            </div>
+
+            <ul class="space-y-3 text-inkSecondary text-sm sm:text-base leading-relaxed">
+                <li class="flex items-start gap-3">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-cyberAccent shrink-0 mt-0.5"></i>
+                    <span>Brindé soporte técnico presencial en hardware, software y conectividad para el aula de cómputo.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-cyberAccent shrink-0 mt-0.5"></i>
+                    <span>Realicé mantenimiento preventivo y correctivo de equipos de cómputo y periféricos, asegurando su disponibilidad diaria.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-cyberAccent shrink-0 mt-0.5"></i>
+                    <span>Gestioné la instalación de programas y resolución de incidencias básicas de red.</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+            <!-- Sub-bloque: Historial Académico -->
+            <div>
+                <h3 class="font-display font-bold text-lg text-inkPrimary mb-5 flex items-center gap-2">
+                    <i data-lucide="graduation-cap" class="w-5 h-5 text-cyberAccent"></i>
+                    <span>Historial Académico</span>
+                </h3>
+
+                <div class="bg-surface border border-borderSubtle rounded-3xl p-7 sm:p-8">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-5 mb-5 border-b border-borderSubtle">
+                        <div class="flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-2xl bg-cyberDark text-white flex items-center justify-center shrink-0 font-display font-bold text-base">
+                                S
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-xl text-inkPrimary">
+                                    Ingenieria de Ciberseguridad
+                                </h4>
+                                <p class="text-sm sm:text-base font-medium text-inkSecondary">
+                                    Senati
+                                </p>
+                            </div>
+                        </div>
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-bgMain border border-borderSubtle text-xs font-semibold text-inkSecondary self-start md:self-auto">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                            <span>2024- actualidad</span>
+                        </div>
+                    </div>
+
+                    <ul class="space-y-3 text-inkSecondary text-sm sm:text-base leading-relaxed">
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-cyberAccent shrink-0 mt-0.5"></i>
+                            <span>Formación práctica en administración de sistemas operativos (Windows y Linux), redes y conectividad.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-cyberAccent shrink-0 mt-0.5"></i>
+                            <span>Conocimientos aplicados en soporte de infraestructura TI, virtualización y seguridad informática básica.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. PROYECTOS (Marcadores ordenados listos para completar con información real) -->
+        <!-- 4. PROYECTOS -->
+<section id="proyectos" class="max-w-5xl mx-auto px-6 py-16 border-t border-borderSubtle">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-10">
+        <div>
+            <span class="text-xs font-semibold uppercase tracking-widest text-cyberAccent">04 &bull; Proyectos y Laboratorios</span>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-inkPrimary mt-1">
+                Proyectos
+            </h2>
+        </div>
+        <span class="text-xs font-medium text-inkSecondary bg-surface border border-borderSubtle px-3 py-1.5 rounded-full self-start sm:self-auto">
+            Herramientas desarrolladas en Python
+        </span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Proyecto 1: Analizador de URLs -->
+        <article class="bg-surface border border-borderSubtle rounded-3xl p-7 flex flex-col justify-between transition-all hover:border-cyberAccent/40 hover:shadow-sm">
+            <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 text-cyberAccent text-xs font-semibold">
+                        <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+                        Ciberseguridad
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Completado
+                    </span>
+                </div>
+                <h3 class="font-display font-bold text-lg text-inkPrimary mb-2">
+                    Analizador de URLs Sospechosas
+                </h3>
+                <p class="text-sm text-inkSecondary leading-relaxed mb-4">
+                    Herramienta de escritorio que detecta posibles enlaces de phishing sin visitarlos. Analiza 13 señales (HTTP sin cifrar, truco del arroba, IP en vez de dominio, punycode, acortadores, imitación de marcas, etc.) y calcula un puntaje de riesgo de 0 a 100 con nivel BAJO/MEDIO/ALTO y recomendaciones.
+                </p>
+                <ul class="space-y-1.5 text-xs text-inkSecondary mb-4">
+                    <li class="flex items-start gap-2">
+                        <i data-lucide="check" class="w-3.5 h-3.5 text-cyberAccent shrink-0 mt-0.5"></i>
+                        <span>Interfaz gráfica en Tkinter + versión CLI</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i data-lucide="check" class="w-3.5 h-3.5 text-cyberAccent shrink-0 mt-0.5"></i>
+                        <span>Pruebas automáticas con <code class="text-inkPrimary font-semibold">unittest</code></span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i data-lucide="check" class="w-3.5 h-3.5 text-cyberAccent shrink-0 mt-0.5"></i>
+                        <span>Reporte exportable a .txt</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="pt-4 border-t border-borderSubtle text-xs text-inkSecondary space-y-1">
+                <p><strong class="text-inkPrimary">Stack:</strong> Python 3 · Tkinter · urllib · unittest</p>
+                <a href="https://github.com/D4LLas09/analizador-urls-phishing" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-cyberAccent hover:underline font-medium mt-1">
+    <i data-lucide="github" class="w-3.5 h-3.5"></i>
+    Ver repositorio en GitHub
+</a>
+            </div>
+        </article>
+
+        <!-- Proyecto 2: Clasificador de archivos -->
+        <article class="bg-surface border border-borderSubtle rounded-3xl p-7 flex flex-col justify-between transition-all hover:border-cyberAccent/40 hover:shadow-sm">
+            <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 text-xs font-semibold">
+                        <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+                        Automatización
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Completado
+                    </span>
+                </div>
+                <h3 class="font-display font-bold text-lg text-inkPrimary mb-2">
+                    Clasificador Automático de Archivos
+                </h3>
+                <p class="text-sm text-inkSecondary leading-relaxed mb-4">
+                    Script en Python que organiza los archivos de una carpeta en subcarpetas según su extensión (Imágenes, Documentos, Videos, Código, etc.). Incluye modo simulación, vigilancia continua y opción para deshacer la última organización mediante un log en JSON.
+                </p>
+                <ul class="space-y-1.5 text-xs text-inkSecondary mb-4">
+                    <li class="flex items-start gap-2">
+                        <i data-lucide="check" class="w-3.5 h-3.5 text-cyberAccent shrink-0 mt-0.5"></i>
+                        <span>Interfaz gráfica (Tkinter) y CLI con argumentos</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i data-lucide="check" class="w-3.5 h-3.5 text-cyberAccent shrink-0 mt-0.5"></i>
+                        <span>Protecciones: no sobrescribe, no toca carpetas del sistema</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i data-lucide="check" class="w-3.5 h-3.5 text-cyberAccent shrink-0 mt-0.5"></i>
+                        <span>Modo vigilancia y restauración con <code class="text-inkPrimary font-semibold">--deshacer</code></span>
+                    </li>
+                </ul>
+            </div>
+            <div class="pt-4 border-t border-borderSubtle text-xs text-inkSecondary space-y-1">
+                <p><strong class="text-inkPrimary">Stack:</strong> Python 3 · Tkinter · pathlib · shutil · threading</p>
+                <a href="https://github.com/D4LLas09/Clasificador-de-archivos" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-cyberAccent hover:underline font-medium mt-1">
+    <i data-lucide="github" class="w-3.5 h-3.5"></i>
+    Ver repositorio en GitHub
+</a>
+            </div>
+        </article>
+    </div>
+</section>
+
+        <!-- 5. CERTIFICACIONES (Carrusel Infinito con Bordes Difuminados) -->
+        <section id="certificaciones" class="py-16 border-y border-borderSubtle bg-surface/60">
+            <div class="max-w-5xl mx-auto px-6 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-widest text-cyberAccent">05 &bull; Certificaciones</span>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-inkPrimary mt-1">
+                        Certificaciones
+                    </h2>
+                </div>
+                <p class="no-print text-xs text-inkSecondary">
+                    Pasa el cursor sobre el carrusel para pausar
+                </p>
+            </div>
+
+            <!-- Contenedor del Carrusel con Máscara de Difuminado Lateral -->
+            <div class="marquee-container relative w-full overflow-hidden fade-edges py-2">
+                <div class="marquee-wrapper flex gap-5">
+                    
+                    <!-- GRUPO 1 DE CERTIFICACIONES (Datos exactos del CV) -->
+                    <article class="w-80 sm:w-96 shrink-0 bg-surface border border-borderSubtle rounded-2xl p-6 shadow-2xs hover:border-cyberAccent/40 transition-colors">
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 text-cyberAccent flex items-center justify-center shrink-0">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-md bg-gray-100 text-inkSecondary text-xs font-semibold">
+                                2024
+                            </span>
+                        </div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-cyberAccent mb-1">Certificación</p>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-inkPrimary leading-snug">
+                            CCNA: Redes Empresariales, Seguridad y Automatización | 2024
+                        </h3>
+                    </article>
+
+                    <article class="w-80 sm:w-96 shrink-0 bg-surface border border-borderSubtle rounded-2xl p-6 shadow-2xs hover:border-cyberAccent/40 transition-colors">
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-slate-100 text-cyberDark flex items-center justify-center shrink-0">
+                                <i data-lucide="cpu" class="w-5 h-5"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-md bg-gray-100 text-inkSecondary text-xs font-semibold">
+                                2024
+                            </span>
+                        </div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-cyberAccent mb-1">Certificación</p>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-inkPrimary leading-snug">
+                            IT Essentials | 2024
+                        </h3>
+                    </article>
+
+                    <article class="w-80 sm:w-96 shrink-0 bg-surface border border-borderSubtle rounded-2xl p-6 shadow-2xs hover:border-cyberAccent/40 transition-colors">
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 text-cyberAccent flex items-center justify-center shrink-0">
+                                <i data-lucide="network" class="w-5 h-5"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-md bg-gray-100 text-inkSecondary text-xs font-semibold">
+                                2024
+                            </span>
+                        </div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-cyberAccent mb-1">Certificación</p>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-inkPrimary leading-snug">
+                            Conceptos básicos de redes | 2024
+                        </h3>
+                    </article>
+
+                    <article class="w-80 sm:w-96 shrink-0 bg-surface border border-borderSubtle rounded-2xl p-6 shadow-2xs hover:border-cyberAccent/40 transition-colors">
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="terminal" class="w-5 h-5"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-md bg-gray-100 text-inkSecondary text-xs font-semibold">
+                                2024
+                            </span>
+                        </div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-cyberAccent mb-1">Certificación</p>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-inkPrimary leading-snug">
+                            Fundamentos de Python 1 | 2024
+                        </h3>
+                    </article>
+
+                    <!-- GRUPO 2 DUPLICADO (Bucle infinito continuo sin cortes) -->
+                    <article aria-hidden="true" class="marquee-duplicate w-80 sm:w-96 shrink-0 bg-surface border border-borderSubtle rounded-2xl p-6 shadow-2xs hover:border-cyberAccent/40 transition-colors">
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 text-cyberAccent flex items-center justify-center shrink-0">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-md bg-gray-100 text-inkSecondary text-xs font-semibold">
+                                2024
+                            </span>
+                        </div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-cyberAccent mb-1">Certificación</p>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-inkPrimary leading-snug">
+                            CCNA: Redes Empresariales, Seguridad y Automatización | 2024
+                        </h3>
+                    </article>
+
+                    <article aria-hidden="true" class="marquee-duplicate w-80 sm:w-96 shrink-0 bg-surface border border-borderSubtle rounded-2xl p-6 shadow-2xs hover:border-cyberAccent/40 transition-colors">
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-slate-100 text-cyberDark flex items-center justify-center shrink-0">
+                                <i data-lucide="cpu" class="w-5 h-5"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-md bg-gray-100 text-inkSecondary text-xs font-semibold">
+                                2024
+                            </span>
+                        </div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-cyberAccent mb-1">Certificación</p>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-inkPrimary leading-snug">
+                            IT Essentials | 2024
+                        </h3>
+                    </article>
+
+                    <article aria-hidden="true" class="marquee-duplicate w-80 sm:w-96 shrink-0 bg-surface border border-borderSubtle rounded-2xl p-6 shadow-2xs hover:border-cyberAccent/40 transition-colors">
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 text-cyberAccent flex items-center justify-center shrink-0">
+                                <i data-lucide="network" class="w-5 h-5"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-md bg-gray-100 text-inkSecondary text-xs font-semibold">
+                                2024
+                            </span>
+                        </div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-cyberAccent mb-1">Certificación</p>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-inkPrimary leading-snug">
+                            Conceptos básicos de redes | 2024
+                        </h3>
+                    </article>
+
+                    <article aria-hidden="true" class="marquee-duplicate w-80 sm:w-96 shrink-0 bg-surface border border-borderSubtle rounded-2xl p-6 shadow-2xs hover:border-cyberAccent/40 transition-colors">
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="terminal" class="w-5 h-5"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-md bg-gray-100 text-inkSecondary text-xs font-semibold">
+                                2024
+                            </span>
+                        </div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-cyberAccent mb-1">Certificación</p>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-inkPrimary leading-snug">
+                            Fundamentos de Python 1 | 2024
+                        </h3>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. REFERENCIAS (Marcadores listos para agregar referencias laborales o académicas) -->
+        <section id="referencias" class="max-w-5xl mx-auto px-6 py-16">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-10">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-widest text-cyberAccent">06 &bull; Referencias</span>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-inkPrimary mt-1">
+                        Referencias Laborales y Académicas
+                    </h2>
+                </div>
+                <span class="text-xs font-medium text-inkSecondary bg-surface border border-borderSubtle px-3 py-1.5 rounded-full self-start sm:self-auto">
+                    Espacios preparados para tus contactos de referencia
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Referencia Laboral -->
+                <div class="bg-surface border border-dashed border-gray-300 rounded-3xl p-7">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-cyberAccent text-xs font-semibold">
+                            <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                            Referencia Laboral
+                        </span>
+                        <span class="text-xs text-inkSecondary">Por completar</span>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-inkPrimary mb-1">
+                        [Nombre y Apellido del Supervisor / Jefe]
+                    </h3>
+                    <p class="text-sm font-medium text-inkSecondary mb-4">
+                        [Cargo] &bull; [Pienza Mass group / I.E Divina Misericordia]
+                    </p>
+                    <div class="pt-4 border-t border-borderSubtle text-xs sm:text-sm text-inkSecondary space-y-1.5">
+                        <p><strong class="text-inkPrimary">Teléfono:</strong> [Número de contacto]</p>
+                        <p><strong class="text-inkPrimary">Correo / Observación:</strong> [Correo o disponible previa solicitud]</p>
+                    </div>
+                </div>
+
+                <!-- Referencia Académica -->
+                <div class="bg-surface border border-dashed border-gray-300 rounded-3xl p-7">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-cyberDark text-xs font-semibold">
+                            <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                            Referencia Académica
+                        </span>
+                        <span class="text-xs text-inkSecondary">Por completar</span>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-inkPrimary mb-1">
+                        [Nombre y Apellido del Instructor / Docente]
+                    </h3>
+                    <p class="text-sm font-medium text-inkSecondary mb-4">
+                        [Instructor / Coordinador] &bull; [Senati - Ingeniería de Ciberseguridad]
+                    </p>
+                    <div class="pt-4 border-t border-borderSubtle text-xs sm:text-sm text-inkSecondary space-y-1.5">
+                        <p><strong class="text-inkPrimary">Teléfono:</strong> [Número de contacto]</p>
+                        <p><strong class="text-inkPrimary">Correo / Observación:</strong> [Correo o disponible previa solicitud]</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. CONTACTOS -->
+        <section id="contactos" class="max-w-5xl mx-auto px-6">
+            <div class="bg-cyberDark text-white rounded-3xl p-8 sm:p-12 md:p-14 relative overflow-hidden">
+                <!-- Decoración sutil de fondo -->
+                <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-cyberAccent/20 blur-3xl pointer-events-none"></div>
+                
+                <div class="relative z-10 max-w-2xl">
+                    <span class="text-xs font-semibold uppercase tracking-widest text-blue-400">07 &bull; Contactos</span>
+                    <h2 class="font-display font-bold text-2xl sm:text-4xl mt-2 mb-4">
+                        Christian Lopez Paz
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-8">
+                        Practicante de Ciberseguridad &bull; Estudiante de Ingeniería de Ciberseguridad en SENATI. Disponible para contacto directo por correo electrónico o teléfono.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row flex-wrap gap-3.5 mb-8">
+                        <a href="mailto:cl3543621@gmail.com" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-cyberAccent hover:bg-blue-500 text-white font-medium text-sm transition-colors">
+                            <i data-lucide="mail" class="w-4 h-4"></i>
+                            <span>cl3543621@gmail.com</span>
+                        </a>
+
+                        <button onclick="copyToClipboard('cl3543621@gmail.com', 'Correo copiado al portapapeles')" class="no-print inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-medium text-sm border border-white/10 transition-colors">
+                            <i data-lucide="copy" class="w-4 h-4 text-blue-300"></i>
+                            <span>Copiar correo</span>
+                        </button>
+
+                        <a href="tel:+51975972383" class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-medium text-sm border border-white/10 transition-colors">
+                            <i data-lucide="phone" class="w-4 h-4 text-emerald-400"></i>
+                            <span>+51 975972383</span>
+                        </a>
+                    </div>
+
+                    <!-- Espacios listos para enlaces adicionales (LinkedIn, GitHub, etc.) -->
+                    <div class="pt-6 border-t border-white/10 flex flex-wrap items-center gap-3 text-sm">
+    <a href="https://www.linkedin.com/in/christian-lopez-paz" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/10">
+        <i data-lucide="linkedin" class="w-4 h-4 text-blue-400"></i>
+        <span>LinkedIn</span>
+    </a>
+    <a href="https://github.com/D4LLas09" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/10">
+        <i data-lucide="github" class="w-4 h-4 text-white"></i>
+        <span>GitHub</span>
+    </a>
+</div>
+                </div>
+            </div>
+
+            <footer class="mt-10 pt-6 border-t border-borderSubtle flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-inkSecondary">
+                <p>&copy; <span id="year"></span> Christian Lopez Paz. Todos los derechos reservados.</p>
+                <p>Portada &rarr; Presentación &rarr; CV &rarr; Proyectos &rarr; Certificaciones &rarr; Referencias &rarr; Contactos</p>
+            </footer>
+        </section>
+
+    </main>
+
+    <!-- Notificación Toast (sin usar alert()) -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 bg-cyberDark text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium">
+        <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-message">Copiado</span>
+    </div>
+
+    <script>
+        // Inicializar iconos de Lucide
+        lucide.createIcons();
+
+        // Actualizar año actual en el footer
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Control del menú móvil
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Cerrar menú móvil al hacer clic en un enlace
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Función segura para copiar al portapapeles con notificación visual
+        function copyToClipboard(text, message) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(message);
+            } catch (err) {
+                console.error('No se pudo copiar el texto', err);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex', 'toast-enter');
+
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex', 'toast-enter');
+            }, 3000);
+        }
+    </script>
+
+    <!-- Modal para visualizar certificados -->
+    <div id="modal-certificado" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 opacity-0 transition-opacity duration-300">
+    <div class="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center">
+            <!-- Botón de cerrar -->
+            <button onclick="closeModal()" class="absolute -top-12 right-0 md:-right-12 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors">
+               <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <!-- Imagen -->
+            <img id="modal-img" src="" alt="Certificado" class="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl">
+            <!-- Título -->
+            <p id="modal-title" class="text-white font-medium mt-4 text-center text-lg drop-shadow-md"></p>
+        </div>
+    </div>
+
+</body>
+</html>
